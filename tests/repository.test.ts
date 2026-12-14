@@ -55,6 +55,7 @@ describe('README tool capabilities', () => {
       'create-api-key-tool',
       'delete-api-key-tool',
       'rotate-webhook-secret-tool',
+      'create-pinterest-board-tool',
     ];
 
     for (const tool of tools) {
@@ -63,9 +64,18 @@ describe('README tool capabilities', () => {
   });
 
   test('lists the X prices passed through at cost', () => {
-    for (const term of ['$0.015', '$0.20', '$0.005', '$0.01', 'x_cost', 'get-balance-tool']) {
+    for (const term of ['| $0.015 |', '| $0.20 |', '| $0.005 |', '| $0.01 |', 'x_cost', 'get-balance-tool']) {
       assert.ok(section.includes(term), `${term} is missing`);
     }
+  });
+
+  test('does not call x_cost exact, since it can count an alt text X will not charge again', () => {
+    assert.doesNotMatch(section, /exact cost/);
+  });
+
+  test('says which consequential tools are not marked destructive', () => {
+    assert.ok(section.includes('not marked destructive'));
+    assert.ok(!section.includes('tools that publish, overwrite or delete are marked destructive'));
   });
 
   test('does not mention a subscription', () => {

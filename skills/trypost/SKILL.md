@@ -102,7 +102,7 @@ The account's real limit is `max_content_length` in `trypost:list-social-account
 | `pinterest_carousel` | Required. 2 to 5 images |
 | `google_business_post` | Optional. One image |
 
-When `content_type` is omitted it is chosen like the web composer: Pinterest picks video pin / carousel / pin from the media, TikTok picks `tiktok_photo` for images only, every other network takes its `default_content_type`. Media rules (count, size, duration, aspect ratio, GIF, MOV) never block a draft; they are checked when a post is scheduled, queued or published. Polls are the exception: their rules are checked on every save, drafts included.
+When `content_type` is omitted it is chosen like the web composer: Pinterest picks video pin / carousel / pin from the media, TikTok picks `tiktok_photo` for images only, every other network takes its `default_content_type`. Media rules (count, size, duration, aspect ratio, GIF, MOV) never block a draft; they are checked when a post is scheduled, queued or published. Polls are the exception: some of their rules are checked on every save, drafts included (see Polls below).
 
 ## Per-network `meta`
 
@@ -146,7 +146,7 @@ Content types `x_poll`, `mastodon_poll` and `threads_poll` take no media; the po
 | Mastodon | 2–4 choices, 1–50 characters each | `duration_minutes` 5–43200 (required), `multiple`, `hide_totals` |
 | Threads | 2–4 choices, 1–25 characters each | none; Threads sets how long it stays open |
 
-Choices must differ; blank ones are dropped. On X, Mastodon and Threads a reply in `meta.thread_replies` can be a poll too: `{text, poll}`, no media, its text being the question. Polls that break these rules are refused on every save, drafts included, and the attach media tools refuse a poll.
+Choices must differ; blank ones are dropped. On X, Mastodon and Threads a reply in `meta.thread_replies` can be a poll too: `{text, poll}`, no media, its text being the question. Repeated choices, more than 4 choices, a choice that is too long, a duration out of range and media are refused on every save, drafts included, and the attach media tools refuse a poll. A draft may have fewer than 2 choices, no `duration_minutes` or no question; those block only scheduling and publishing.
 
 ## Tools
 
@@ -263,7 +263,7 @@ Manage Personal Access Tokens for the REST API (never usable on MCP). `trypost:l
 
 ## X costs (TryPost Cloud)
 
-On TryPost Cloud, X is paid from the account's prepaid balance, at the X API price: each X post, thread reply and image description when it goes out, and the X analytics reads of channels whose `analytics_enabled` is true. A post with a link costs more. `trypost:preview-post-tool` returns the exact `x_cost` of a post; `trypost:get-balance-tool` returns the balance. When the balance does not cover an X post, the post fails and its `error_message` says so; it is sent again from the TryPost app with its Retry button once the balance is topped up, and `trypost:publish-post-tool` refuses failed posts. Funds are added by the account owner in the TryPost app or by auto top-up. Self-hosted installs are not charged.
+On TryPost Cloud, X is paid from the account's prepaid balance, at the X API price: each X post, thread reply and image description when it goes out, and the X analytics reads of channels whose `analytics_enabled` is true. A post with a link costs more. `trypost:preview-post-tool` returns `x_cost`, what the post may still cost (an image description sent before is counted again, since only X knows whether it is charged again); `trypost:get-balance-tool` returns the balance. When the balance does not cover an X post, the post fails and its `error_message` says so; it is sent again from the TryPost app with its Retry button once the balance is topped up, and `trypost:publish-post-tool` refuses failed posts. Funds are added by the account owner in the TryPost app or by auto top-up. Self-hosted installs are not charged.
 
 ## Queue and slots
 

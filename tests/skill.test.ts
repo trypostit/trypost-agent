@@ -149,6 +149,15 @@ describe('skill and the MCP server', () => {
     }
   });
 
+  test('separates poll rules checked on every save from those checked on scheduling', () => {
+    assert.ok(!skill.includes('Polls that break these rules are refused on every save'));
+    assert.ok(skill.includes('fewer than 2 choices'));
+  });
+
+  test('does not call x_cost exact', () => {
+    assert.ok(!skill.includes('exact `x_cost`'));
+  });
+
   test('drops what the server no longer does', () => {
     for (const term of ['defused', 'max 4 `HH:mm`', '1–28']) {
       assert.ok(!skill.includes(term), `${term} is out of date`);
