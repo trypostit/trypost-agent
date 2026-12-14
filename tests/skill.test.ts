@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
 import { exists, frontMatter, mcpUrl, networkCount, read, readJson, toolNames, unqualifiedToolNames } from './helpers.ts';
+import { serverTools } from './server-tools.ts';
 import type { PluginManifest } from './types.ts';
 
 const networks = [
@@ -112,5 +113,45 @@ describe('setup skill', () => {
     assert.ok(setup.includes('connect TryPost from the plugin settings'));
     assert.ok(!setup.includes('https://app.trypost.it/login'));
     assert.ok(setup.includes('https://app.trypost.it/register'));
+  });
+});
+
+describe('skill and the MCP server', () => {
+  const skill = read('skills/trypost/SKILL.md');
+
+  test('documents every tool the server serves, and no other', () => {
+    assert.deepEqual([...toolNames(skill)].sort(), [...serverTools]);
+  });
+
+  test('has no dollar amounts, which the OpenAI package must not carry', () => {
+    assert.doesNotMatch(skill, /\$\d/);
+  });
+
+  test('describes the server changes since 2026-10-15', () => {
+    const terms = [
+      '@[user:id]',
+      '@[everyone]',
+      'x_poll',
+      'mastodon_poll',
+      'threads_poll',
+      'supports_video_alt_text',
+      'supports_custom_video_cover',
+      'cover_source',
+      'x_cost',
+      'analytics_enabled',
+      'missing_permissions',
+      'post.deleted_on_network',
+      'post.restored',
+    ];
+
+    for (const term of terms) {
+      assert.ok(skill.includes(term), `${term} is missing`);
+    }
+  });
+
+  test('drops what the server no longer does', () => {
+    for (const term of ['defused', 'max 4 `HH:mm`', '1–28']) {
+      assert.ok(!skill.includes(term), `${term} is out of date`);
+    }
   });
 });
