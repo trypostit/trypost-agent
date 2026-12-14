@@ -65,9 +65,16 @@ describe('skill tool names and sign-in', () => {
     assert.deepEqual(unqualifiedToolNames(skill), []);
   });
 
-  test('asks to search for the tools before asking the user to sign in', () => {
-    assert.ok(skill.indexOf("search the client's tools for `trypost`") > -1);
-    assert.ok(skill.indexOf("search the client's tools for `trypost`") < skill.indexOf("plugin or connector settings"));
+  test('says a search for trypost finds the tools, as a fact', () => {
+    assert.ok(skill.includes("a search of the client's tools for `trypost` finds them"));
+  });
+
+  test('describes tools without telling the assistant how to behave', () => {
+    assert.doesNotMatch(skill, /\b(Never|Always|Before saying|Do not|Don't|You must)\b/);
+  });
+
+  test('says the TryPost website does not connect the plugin', () => {
+    assert.ok(skill.includes('Signing in on the TryPost website does not connect the plugin.'));
   });
 
   test('explains where the tools come from and how the user signs in', () => {
@@ -152,6 +159,14 @@ describe('skill and the MCP server', () => {
   test('separates poll rules checked on every save from those checked on scheduling', () => {
     assert.ok(!skill.includes('Polls that break these rules are refused on every save'));
     assert.ok(skill.includes('fewer than 2 choices'));
+  });
+
+  test('does not mention a subscription', () => {
+    assert.doesNotMatch(skill, /subscription/i);
+  });
+
+  test('says a Facebook Reel cover needs the reel cover permission', () => {
+    assert.ok(skill.includes('Facebook Reels (when the channel granted the reel cover permission'));
   });
 
   test('does not call x_cost exact', () => {

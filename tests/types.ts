@@ -88,6 +88,7 @@ export type MarketplacePlugin = {
 
 export type Marketplace = {
   name: string;
-  metadata?: { version?: string };
+  description?: string;
+  metadata?: { version?: string; description?: string };
   plugins: MarketplacePlugin[];
 };

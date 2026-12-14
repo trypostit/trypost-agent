@@ -14,15 +14,15 @@ App: https://app.trypost.it
 
 ## Connecting
 
-- Every tool here comes from the `trypost` MCP server and is written `trypost:<tool>`. Clients may load MCP tools on demand and show them in another form, for example `trypost.list-social-accounts-tool` or `mcp__trypost__list_social_accounts_tool`. Before saying a TryPost tool is unavailable, search the client's tools for `trypost`.
-- Only when that search finds no TryPost tool, or a call asks the user to sign in, is TryPost not connected: the user connects it from the client's plugin or connector settings, which opens TryPost's sign-in, where they pick the workspace to use. Never send them to the TryPost website to sign in: that does not connect the plugin. No account yet: https://app.trypost.it/register.
+- Every tool here comes from the `trypost` MCP server and is written `trypost:<tool>`. Clients may load MCP tools on demand and show them in another form, for example `trypost.list-social-accounts-tool` or `mcp__trypost__list_social_accounts_tool`, so a search of the client's tools for `trypost` finds them even before they are listed.
+- TryPost is not connected when that search finds no TryPost tool, or when a call asks the user to sign in. It is connected from the client's plugin or connector settings, which open TryPost's sign-in, where the user picks the workspace to use. Signing in on the TryPost website does not connect the plugin. No account yet: https://app.trypost.it/register.
 - The TryPost web app in a browser is not a substitute for these tools.
 
 ## Authentication
 
 - OAuth 2.1 with Dynamic Client Registration and PKCE, scope `mcp:use`. On the first call the client opens a browser: the user signs in, picks the **workspace** this connection may use, and authorizes. Every tool acts on that one workspace; to work in another, connect again and pick it.
 - API keys (Personal Access Tokens) are for the REST API only. Sent to the MCP endpoint they are refused with `403` `MCP OAuth authorization required.`
-- Other HTTP errors: `401` (token missing, expired or revoked, or the bound workspace was deleted: reconnect), `403` `Workspace access denied.` (the user no longer belongs to the workspace), `402` `Active subscription required.` (TryPost Cloud account without app access; self-hosted skips this check).
+- Other HTTP errors: `401` (token missing, expired or revoked, or the bound workspace was deleted: reconnect), `403` `Workspace access denied.` (the user no longer belongs to the workspace), `402` (the TryPost Cloud account has no app access; it is restored in the TryPost app, and self-hosted skips this check).
 - Times in arguments are ISO 8601; without an offset they are read as UTC. Post times in responses are UTC (`Y-m-d H:i:s`). No tool returns the user's own time zone; each channel's zone is `timezone` in `trypost:list-social-accounts-tool`.
 
 ## Permissions
@@ -127,7 +127,7 @@ Every scheduled or published post also needs text or media.
 
 **Instagram music**: `meta.audio` works only on `instagram_reel` posts from an `instagram-facebook` account. Find a track with `trypost:search-instagram-audio-tool` and pass `{id}` (optional `title`, `artist`, `cover_url`, `preview_url`, `audio_volume` / `video_volume` 0–100). On an `instagram` account it is refused.
 
-**Per-media settings** (`media[].meta`): `alt_text` (max 2000; on images where `supports_alt_text`, on videos where `supports_video_alt_text`: Mastodon, Bluesky, Threads, Discord), `user_tags` (Instagram feed images: up to 20 `{username, x, y}`, x/y from 0 to 1), `cover_offset_ms` (video cover frame where `supports_video_cover`), `cover` (an image as the video cover where `supports_custom_video_cover`: Instagram Reels, YouTube Shorts, Facebook feed videos and Facebook Reels; given like a media item by `upload_token`, `url` or `id`; upload it at 9:16, except a Facebook feed video, at the video's ratio), `cover_source` (`frame` \| `image`; `image` when `cover` is sent alone). YouTube applies the cover once the video is processed, and an unverified channel cannot take one.
+**Per-media settings** (`media[].meta`): `alt_text` (max 2000; on images where `supports_alt_text`, on videos where `supports_video_alt_text`: Mastodon, Bluesky, Threads, Discord), `user_tags` (Instagram feed images: up to 20 `{username, x, y}`, x/y from 0 to 1), `cover_offset_ms` (video cover frame where `supports_video_cover`), `cover` (an image as the video cover where `supports_custom_video_cover`: Instagram Reels, YouTube Shorts, Facebook feed videos and Facebook Reels (when the channel granted the reel cover permission, else `facebook_reel_cover` is in `missing_permissions`); given like a media item by `upload_token`, `url` or `id`; upload it at 9:16, except a Facebook feed video, at the video's ratio), `cover_source` (`frame` \| `image`; `image` when `cover` is sent alone). YouTube applies the cover once the video is processed, and an unverified channel cannot take one.
 
 ### Threads and comments
 
@@ -267,7 +267,7 @@ On TryPost Cloud, X is paid from the account's prepaid balance, at the X API pri
 
 ## Queue and slots
 
-- The queue needs posting times on the channel (`has_posting_schedule`). `queue: next` takes the first free slot; `queue: top` takes the first slot and shifts the queued posts behind it to the next gap. Do not combine `queue` with `scheduled_at`.
+- The queue needs posting times on the channel (`has_posting_schedule`). `queue: next` takes the first free slot; `queue: top` takes the first slot and shifts the queued posts behind it to the next gap. `queue` and `scheduled_at` are not taken together.
 - `queue_slot` (trypost:create-post-tool) or `trypost:move-post-to-slot-tool` places a post in one exact free slot from `trypost:list-free-slots-tool`. A slot held by any scheduled post or by a queue request pending approval is refused.
 - A queued post keeps its slot. Deleting, drafting or re-timing it leaves the slot free; nothing is pulled forward. Schedule changes re-place only posts whose slot disappeared.
 

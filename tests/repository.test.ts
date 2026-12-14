@@ -3,6 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { describe, test } from 'node:test';
 
 import { exists, networkCount, read, root, sizeOf } from './helpers.ts';
+import { serverTools } from './server-tools.ts';
 
 const git = (...args: string[]): string[] =>
   execFileSync('git', args, { cwd: root, encoding: 'utf8' }).split('\n').filter(Boolean);
@@ -56,6 +57,17 @@ describe('README tool capabilities', () => {
       'delete-api-key-tool',
       'rotate-webhook-secret-tool',
       'create-pinterest-board-tool',
+      'create-post-tool',
+      'create-posts-tool',
+      'update-post-tool',
+      'set-post-recurrence-tool',
+      'activate-repurpose-tool',
+      'resume-repurpose-tool',
+      'update-webhook-tool',
+      'create-post-note-tool',
+      'update-post-note-tool',
+      'remove-post-note-reaction-tool',
+      'update-posting-schedule-tool',
     ];
 
     for (const tool of tools) {
@@ -76,6 +88,16 @@ describe('README tool capabilities', () => {
   test('says which consequential tools are not marked destructive', () => {
     assert.ok(section.includes('not marked destructive'));
     assert.ok(!section.includes('tools that publish, overwrite or delete are marked destructive'));
+  });
+
+  test('names only tools the server serves', () => {
+    for (const tool of section.match(/\b[a-z]+(?:-[a-z]+)*-tool\b/g) ?? []) {
+      assert.ok(serverTools.includes(tool), `${tool} is not served`);
+    }
+  });
+
+  test('says posts that went out cannot be deleted', () => {
+    assert.ok(section.includes('publishing, published or failed cannot be deleted'));
   });
 
   test('does not mention a subscription', () => {

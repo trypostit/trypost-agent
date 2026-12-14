@@ -83,6 +83,14 @@ describe('marketplace manifests', () => {
         }
       });
 
+      test('describes the marketplace with the shared description', () => {
+        for (const description of [marketplace.description, marketplace.metadata?.description]) {
+          if (description) {
+            assert.equal(description, canonical.description);
+          }
+        }
+      });
+
       test('does not count networks', () => {
         assert.doesNotMatch(read(file), networkCount);
       });

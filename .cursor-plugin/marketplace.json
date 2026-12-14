@@ -5,7 +5,7 @@
     "email": "paulo@trypost.it"
   },
   "metadata": {
-    "description": "TryPost plugin for planning, scheduling and publishing social media posts"
+    "description": "Plan, schedule, publish and delete social media posts, manage your queue, approvals, webhooks and API keys, and read post analytics in TryPost."
   },
   "plugins": [
     {
