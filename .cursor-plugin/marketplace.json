@@ -11,8 +11,8 @@
     {
       "name": "trypost",
       "source": "./",
-      "version": "2.0.3",
-      "description": "Plan, schedule and publish social media posts, manage your queue and approvals, and read post analytics in TryPost.",
+      "version": "2.0.4",
+      "description": "Plan, schedule, publish and delete social media posts, manage your queue, approvals, webhooks and API keys, and read post analytics in TryPost.",
       "author": {
         "name": "Paulo Castellano",
         "email": "paulo@trypost.it",
