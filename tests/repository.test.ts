@@ -114,6 +114,13 @@ describe('repository', () => {
     );
   });
 
+  test('keeps local agent notes such as Superpowers specs and plans out of git', () => {
+    assert.deepEqual(
+      trackedFiles.filter((file) => /^(docs\/superpowers|\.superpowers)\//.test(file)),
+      [],
+    );
+  });
+
   test('has no package manifest or lockfile that would install dependencies', () => {
     for (const file of ['package.json', 'package-lock.json', 'npm-shrinkwrap.json', 'bun.lock', 'bun.lockb', '.npmrc']) {
       assert.ok(!exists(file), `${file} would make the plugin install packages`);
