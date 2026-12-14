@@ -15,6 +15,28 @@
   <a href="https://github.com/trypostit/trypost">trypostit/trypost</a>
 </p>
 
+## What the TryPost tools can do
+
+The plugin connects your assistant to TryPost's hosted MCP server. Its tools act on the one TryPost workspace you pick when you sign in, and some of them change things outside the conversation:
+
+- **Publish**: post to the social networks connected to your workspace, now or at a scheduled time. `create-post-tool`, `create-posts-tool` and `update-post-tool` (with `status: publishing` or `scheduled`), `publish-post-tool`, `approve-post-tool`, `set-post-recurrence-tool` (repeats a post), and repurpose (`create-repurpose-tool`, `activate-repurpose-tool`, `resume-repurpose-tool`), which republishes new Instagram or Facebook videos to other channels on its own.
+- **Send**: webhooks send signed post events to the web address you give (`create-webhook-tool`, `update-webhook-tool`, `send-webhook-test-tool`, `replay-webhook-log-tool`). Notes on posts email the teammates they mention and the post's participants (`create-post-note-tool`, `update-post-note-tool`).
+- **Delete**: permanently, in TryPost: posts (`delete-post-tool`; the post stays on the network), ideas (`delete-ideas-tool`, `delete-idea-stage-tool`), notes and reactions (`delete-post-note-tool`, `remove-post-note-reaction-tool`), labels (`delete-label-tool`), signatures (`delete-signature-tool`), webhooks (`delete-webhook-tool`), repurposes (`delete-repurpose-tool`) and API keys (`delete-api-key-tool`). Other tools replace data in place, such as a channel's posting times (`update-posting-schedule-tool`).
+- **Change access**: create and revoke API keys that give the TryPost REST API access to the workspace (`create-api-key-tool`, `delete-api-key-tool`), and rotate a webhook's signing secret (`rotate-webhook-secret-tool`). These are for workspace admins.
+- **Pay**: on TryPost Cloud, X (Twitter) is paid from the account's prepaid balance, at the X API price passed through at cost. Publishing to X spends it; no tool adds funds.
+
+| On X | Cost |
+|---|---|
+| Post or thread reply | $0.015 |
+| Post or thread reply with a link | $0.20 |
+| Image description (alt text) | $0.005 |
+| Post metrics read (channels with X analytics on) | $0.005 |
+| Follower count read (channels with X analytics on) | $0.01 |
+
+`preview-post-tool` returns a post's exact cost as `x_cost` before it goes out, and `get-balance-tool` shows the balance. Self-hosted installs are not charged.
+
+Every tool declares MCP annotations: read tools are marked read-only, and tools that publish, overwrite or delete are marked destructive, so your assistant can ask before it runs them. Members who need approval cannot publish: their posts wait for an approver.
+
 ## Install as a skill
 
 ```bash
@@ -95,7 +117,7 @@ The skill drives the official MCP tools (posts, media, queue and posting times, 
 | **Auth** | OAuth 2.1 + Dynamic Client Registration (`mcp:use`) |
 | **API keys** | REST API only. A Personal Access Token on the MCP URL returns `403`. |
 
-Self-hosted instances use `{APP_URL}/mcp/trypost` (must be public HTTPS for hosted agents like Grok). Cloud MCP requires an active subscription.
+Self-hosted instances use `{APP_URL}/mcp/trypost` (must be public HTTPS for hosted agents like Grok).
 
 Manual client setup (without the plugin):
 

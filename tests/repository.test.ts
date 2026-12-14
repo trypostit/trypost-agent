@@ -22,6 +22,57 @@ describe('README', () => {
   });
 });
 
+describe('README tool capabilities', () => {
+  const heading = '## What the TryPost tools can do';
+  const start = readme.indexOf(heading);
+  const section = readme.slice(start, readme.indexOf('\n## ', start + heading.length));
+
+  test('describes what the tools publish, send, delete, pay and change, before the install steps', () => {
+    assert.ok(start > -1, `${heading} is missing`);
+    assert.ok(start < readme.indexOf('## Install'));
+
+    for (const action of ['Publish', 'Send', 'Delete', 'Change access', 'Pay']) {
+      assert.ok(section.includes(`**${action}**`), `${action} is missing`);
+    }
+  });
+
+  test('names every tool that publishes, sends, deletes or changes access', () => {
+    const tools = [
+      'publish-post-tool',
+      'approve-post-tool',
+      'create-repurpose-tool',
+      'create-webhook-tool',
+      'send-webhook-test-tool',
+      'replay-webhook-log-tool',
+      'delete-post-tool',
+      'delete-ideas-tool',
+      'delete-idea-stage-tool',
+      'delete-post-note-tool',
+      'delete-label-tool',
+      'delete-signature-tool',
+      'delete-webhook-tool',
+      'delete-repurpose-tool',
+      'create-api-key-tool',
+      'delete-api-key-tool',
+      'rotate-webhook-secret-tool',
+    ];
+
+    for (const tool of tools) {
+      assert.ok(section.includes(`\`${tool}\``), `${tool} is missing`);
+    }
+  });
+
+  test('lists the X prices passed through at cost', () => {
+    for (const term of ['$0.015', '$0.20', '$0.005', '$0.01', 'x_cost', 'get-balance-tool']) {
+      assert.ok(section.includes(term), `${term} is missing`);
+    }
+  });
+
+  test('does not mention a subscription', () => {
+    assert.doesNotMatch(readme, /subscription/i);
+  });
+});
+
 describe('repository', () => {
   test('ships a license', () => {
     assert.ok(exists('LICENSE'));
