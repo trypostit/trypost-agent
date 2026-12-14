@@ -33,6 +33,12 @@ describe('plugin manifests', () => {
         assert.doesNotMatch(manifest.description, networkCount);
       });
 
+      test('says it publishes and deletes posts and manages webhooks and API keys', () => {
+        for (const action of [/publish/i, /delete/i, /webhook/i, /API key/i]) {
+          assert.match(manifest.description, action);
+        }
+      });
+
       test('has an author, https links and the AGPL license', () => {
         assert.ok(manifest.author.name);
         assert.match(manifest.author.url ?? '', /^https:\/\//);
@@ -73,6 +79,14 @@ describe('marketplace manifests', () => {
         for (const version of [marketplace.metadata?.version, plugin?.version]) {
           if (version) {
             assert.equal(version, canonical.version);
+          }
+        }
+      });
+
+      test('describes the marketplace with the shared description', () => {
+        for (const description of [marketplace.description, marketplace.metadata?.description]) {
+          if (description) {
+            assert.equal(description, canonical.description);
           }
         }
       });

@@ -1,6 +1,6 @@
 {
   "name": "trypost-agent",
-  "description": "TryPost plugin for planning, scheduling and publishing social media posts",
+  "description": "Plan, schedule, publish and delete social media posts, manage your queue, approvals, webhooks and API keys, and read post analytics in TryPost.",
   "owner": {
     "name": "Paulo Castellano",
     "email": "paulo@trypost.it"
@@ -8,7 +8,7 @@
   "plugins": [
     {
       "name": "trypost",
-      "description": "Plan, schedule and publish social media posts, manage your queue and approvals, and read post analytics in TryPost.",
+      "description": "Plan, schedule, publish and delete social media posts, manage your queue, approvals, webhooks and API keys, and read post analytics in TryPost.",
       "category": "productivity",
       "source": { "type": "local", "path": "./" },
       "homepage": "https://trypost.it",

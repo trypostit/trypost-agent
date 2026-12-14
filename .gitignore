@@ -14,3 +14,7 @@ coverage/
 *.tmp
 *.temp
 build/
+
+# Local agent notes (Superpowers specs, plans and run state)
+docs/superpowers/
+.superpowers/

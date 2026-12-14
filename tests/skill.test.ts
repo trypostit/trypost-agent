@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
 import { exists, frontMatter, mcpUrl, networkCount, read, readJson, toolNames, unqualifiedToolNames } from './helpers.ts';
+import { serverTools } from './server-tools.ts';
 import type { PluginManifest } from './types.ts';
 
 const networks = [
@@ -64,9 +65,16 @@ describe('skill tool names and sign-in', () => {
     assert.deepEqual(unqualifiedToolNames(skill), []);
   });
 
-  test('asks to search for the tools before asking the user to sign in', () => {
-    assert.ok(skill.indexOf("search the client's tools for `trypost`") > -1);
-    assert.ok(skill.indexOf("search the client's tools for `trypost`") < skill.indexOf("plugin or connector settings"));
+  test('says a search for trypost finds the tools, as a fact', () => {
+    assert.ok(skill.includes("a search of the client's tools for `trypost` finds them"));
+  });
+
+  test('describes tools without telling the assistant how to behave', () => {
+    assert.doesNotMatch(skill, /\b(Never|Always|Before saying|Do not|Don't|You must)\b/);
+  });
+
+  test('says the TryPost website does not connect the plugin', () => {
+    assert.ok(skill.includes('Signing in on the TryPost website does not connect the plugin.'));
   });
 
   test('explains where the tools come from and how the user signs in', () => {
@@ -112,5 +120,62 @@ describe('setup skill', () => {
     assert.ok(setup.includes('connect TryPost from the plugin settings'));
     assert.ok(!setup.includes('https://app.trypost.it/login'));
     assert.ok(setup.includes('https://app.trypost.it/register'));
+  });
+});
+
+describe('skill and the MCP server', () => {
+  const skill = read('skills/trypost/SKILL.md');
+
+  test('documents every tool the server serves, and no other', () => {
+    assert.deepEqual([...toolNames(skill)].sort(), [...serverTools]);
+  });
+
+  test('has no dollar amounts, which the OpenAI package must not carry', () => {
+    assert.doesNotMatch(skill, /\$\d/);
+  });
+
+  test('describes the server changes since 2026-10-15', () => {
+    const terms = [
+      '@[user:id]',
+      '@[everyone]',
+      'x_poll',
+      'mastodon_poll',
+      'threads_poll',
+      'supports_video_alt_text',
+      'supports_custom_video_cover',
+      'cover_source',
+      'x_cost',
+      'analytics_enabled',
+      'missing_permissions',
+      'post.deleted_on_network',
+      'post.restored',
+    ];
+
+    for (const term of terms) {
+      assert.ok(skill.includes(term), `${term} is missing`);
+    }
+  });
+
+  test('separates poll rules checked on every save from those checked on scheduling', () => {
+    assert.ok(!skill.includes('Polls that break these rules are refused on every save'));
+    assert.ok(skill.includes('fewer than 2 choices'));
+  });
+
+  test('does not mention a subscription', () => {
+    assert.doesNotMatch(skill, /subscription/i);
+  });
+
+  test('says a Facebook Reel cover needs the reel cover permission', () => {
+    assert.ok(skill.includes('Facebook Reels (when the channel granted the reel cover permission'));
+  });
+
+  test('does not call x_cost exact', () => {
+    assert.ok(!skill.includes('exact `x_cost`'));
+  });
+
+  test('drops what the server no longer does', () => {
+    for (const term of ['defused', 'max 4 `HH:mm`', '1–28']) {
+      assert.ok(!skill.includes(term), `${term} is out of date`);
+    }
   });
 });
